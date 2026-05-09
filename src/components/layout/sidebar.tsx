@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutDashboard, 
-  Kanban, 
   Settings, 
   LogOut, 
   Plus, 
@@ -30,18 +29,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { currentUser, projects, addProject } = useStore();
+  const router = useRouter();
+  const { currentUser, projects, addProject, setCurrentUser } = useStore();
   
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form state
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [deadline, setDeadline] = useState("");
 
   const handleCreate = (e: React.FormEvent) => {
@@ -52,7 +50,7 @@ export function Sidebar() {
     setTimeout(() => {
       addProject({
         title,
-        description,
+        description: "",
         deadline,
         createdBy: currentUser.id,
         memberIds: [currentUser.id],
@@ -60,9 +58,13 @@ export function Sidebar() {
       setIsSubmitting(false);
       setIsCreateOpen(false);
       setTitle("");
-      setDescription("");
       setDeadline("");
     }, 800);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    router.push("/login");
   };
 
   const navItems = [
@@ -186,7 +188,12 @@ export function Sidebar() {
             <p className="text-xs font-semibold truncate text-foreground">{currentUser.name}</p>
             <p className="text-[10px] text-muted-foreground capitalize">{currentUser.role}</p>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            onClick={handleLogout}
+          >
             <LogOut className="w-4 h-4" />
           </Button>
         </div>
