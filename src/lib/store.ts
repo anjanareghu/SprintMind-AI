@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -141,6 +142,16 @@ class Store {
     this.notify();
   }
 
+  addUser(user: Omit<User, 'id'>) {
+    const newUser: User = {
+      ...user,
+      id: `u${Math.random().toString(36).substr(2, 9)}`,
+      avatar: user.avatar || `https://picsum.photos/seed/${user.email}/100/100`,
+    };
+    this.users = [...this.users, newUser];
+    this.notify();
+  }
+
   addTask(task: Omit<Task, 'id' | 'createdAt'>) {
     const newTask = {
       ...task,
@@ -196,6 +207,7 @@ export function useStore() {
   return {
     ...data,
     setCurrentUser: (user: User | null) => globalStore.setCurrentUser(user),
+    addUser: (user: Omit<User, 'id'>) => globalStore.addUser(user),
     addTask: (task: Omit<Task, 'id' | 'createdAt'>) => globalStore.addTask(task),
     updateTask: (taskId: string, updates: Partial<Task>) => globalStore.updateTask(taskId, updates),
     deleteTask: (taskId: string) => globalStore.deleteTask(taskId),
