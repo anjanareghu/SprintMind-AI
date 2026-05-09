@@ -118,7 +118,7 @@ class Store {
   private users = [...MOCK_USERS];
   private projects = [...MOCK_PROJECTS];
   private tasks = [...MOCK_TASKS];
-  private currentUser: User | null = MOCK_USERS[0]; // Auto-login for demo
+  private currentUser: User | null = null;
   private listeners: (() => void)[] = [];
 
   subscribe(listener: () => void) {
@@ -142,7 +142,7 @@ class Store {
     this.notify();
   }
 
-  addUser(user: Omit<User, 'id'>) {
+  addUser(user: Omit<User, 'id'>): User {
     const newUser: User = {
       ...user,
       id: `u${Math.random().toString(36).substr(2, 9)}`,
@@ -150,6 +150,7 @@ class Store {
     };
     this.users = [...this.users, newUser];
     this.notify();
+    return newUser;
   }
 
   addTask(task: Omit<Task, 'id' | 'createdAt'>) {
