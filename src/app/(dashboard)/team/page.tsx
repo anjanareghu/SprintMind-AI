@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Mail, Shield, UserPlus, MoreVertical, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 
 export default function TeamPage() {
   const { users, currentUser } = useStore();
@@ -74,9 +75,11 @@ export default function TeamPage() {
                   <p className="text-lg font-bold text-green-500">12</p>
                 </div>
               </div>
-              <Button variant="outline" className="w-full mt-6 text-xs h-9 border-border/50 hover:bg-primary/5 hover:text-primary transition-colors">
-                View Profile
-              </Button>
+              <Link href={`/team/${member.id}`} className="block w-full">
+                <Button variant="outline" className="w-full mt-6 text-xs h-9 border-border/50 hover:bg-primary/5 hover:text-primary transition-colors">
+                  View Profile
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         ))}
