@@ -36,7 +36,7 @@ export async function aiSprintSummary(input: AiSprintSummaryInput): Promise<AiSp
 
 const prompt = ai.definePrompt({
   name: 'aiSprintSummaryPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: AiSprintSummaryInputSchema},
   output: {schema: AiSprintSummaryOutputSchema},
   config: {
@@ -59,18 +59,15 @@ const prompt = ai.definePrompt({
       },
     ],
   },
-  prompt: `You are an AI assistant specialized in analyzing project sprint data and providing concise, natural language summaries.
-Your goal is to quickly understand the team's performance and identify potential bottlenecks without manually reviewing all tasks.
+  system: 'You are an AI assistant specialized in project management and sprint analysis. Your tone is professional, encouraging, and concise.',
+  prompt: `Analyze the following list of tasks from the current sprint to provide a high-level progress update.
 
 The current date is: {{{currentDate}}}
-
-Analyze the following list of tasks from the current sprint:
 
 {{#if tasks}}
 Tasks:
 {{#each tasks}}
 - Title: {{{title}}}
-  Description: {{{description}}}
   Status: {{{status}}}
   Priority: {{{priority}}}
   {{#if dueDate}}Due Date: {{{dueDate}}}{{/if}}
@@ -79,16 +76,11 @@ Tasks:
 No tasks provided for this sprint.
 {{/if}}
 
-Based on the provided tasks and the current date, generate a concise sprint summary that covers:
-- Overall progress.
-- Number of tasks in each status category (Todo, In Progress, Completed).
-- Identify any overdue tasks, highlighting their titles. A task is overdue if its 'dueDate' is before the 'currentDate' and its status is not 'Completed'.
-- General status distribution and potential areas of delay or bottlenecks.
-- Mention key accomplishments or concerns.
-
-Keep the summary brief and to the point, no more than 3-4 sentences.
-Example output format: "Overall, the sprint is progressing well with X tasks completed. Y tasks are in progress, and Z tasks are still in the todo list. Task 'Fix critical bug' is overdue. Consider addressing the bottleneck in feature X."
-`,
+Please generate a summary (3-4 sentences) that highlights:
+1. Overall sprint health based on completed vs. remaining tasks.
+2. Any overdue tasks that need immediate attention.
+3. Potential bottlenecks if a large number of high-priority tasks are still in 'Todo'.
+4. A positive concluding remark about the team's momentum.`,
 });
 
 const aiSprintSummaryFlow = ai.defineFlow(
