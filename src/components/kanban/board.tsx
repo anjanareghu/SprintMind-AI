@@ -101,11 +101,11 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
         title: "AI Sprint Summary",
         description: summary,
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to generate summary.",
+        description: error.message || "Failed to generate summary.",
       });
     } finally {
       setIsGenerating(false);

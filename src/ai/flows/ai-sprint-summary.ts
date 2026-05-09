@@ -38,6 +38,26 @@ const prompt = ai.definePrompt({
   name: 'aiSprintSummaryPrompt',
   input: {schema: AiSprintSummaryInputSchema},
   output: {schema: AiSprintSummaryOutputSchema},
+  config: {
+    safetySettings: [
+      {
+        category: 'HARM_CATEGORY_HARASSMENT',
+        threshold: 'BLOCK_NONE',
+      },
+      {
+        category: 'HARM_CATEGORY_HATE_SPEECH',
+        threshold: 'BLOCK_NONE',
+      },
+      {
+        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+        threshold: 'BLOCK_NONE',
+      },
+      {
+        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
+        threshold: 'BLOCK_NONE',
+      },
+    ],
+  },
   prompt: `You are an AI assistant specialized in analyzing project sprint data and providing concise, natural language summaries.
 Your goal is to quickly understand the team's performance and identify potential bottlenecks without manually reviewing all tasks.
 
@@ -77,10 +97,11 @@ const aiSprintSummaryFlow = ai.defineFlow(
     outputSchema: AiSprintSummaryOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    if (!output) {
-      throw new Error('Failed to generate sprint summary.');
+    const response = await prompt(input);
+    const result = response.output || response.text;
+    if (!result) {
+      throw new Error('The AI failed to generate a response. Please try again.');
     }
-    return output;
+    return result;
   }
 );
