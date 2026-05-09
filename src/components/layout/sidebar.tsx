@@ -10,17 +10,60 @@ import {
   Plus, 
   FolderKanban,
   BrainCircuit,
-  Users
+  Users,
+  Loader2
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { currentUser, projects } = useStore();
+  const { currentUser, projects, addProject } = useStore();
+  
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form state
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [deadline, setDeadline] = useState("");
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !deadline || !currentUser) return;
+
+    setIsSubmitting(true);
+    setTimeout(() => {
+      addProject({
+        title,
+        description,
+        deadline,
+        createdBy: currentUser.id,
+        memberIds: [currentUser.id],
+      });
+      setIsSubmitting(false);
+      setIsCreateOpen(false);
+      setTitle("");
+      setDescription("");
+      setDeadline("");
+    }, 800);
+  };
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -66,9 +109,50 @@ export function Sidebar() {
             <div className="flex items-center justify-between mb-2 ml-2">
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Active Projects</p>
               {currentUser.role === 'Admin' && (
-                <Button variant="ghost" size="icon" className="h-4 w-4 text-muted-foreground hover:text-primary">
-                  <Plus className="w-3 h-3" />
-                </Button>
+                <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-4 w-4 text-muted-foreground hover:text-primary">
+                      <Plus className="w-3 h-3" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <form onSubmit={handleCreate}>
+                      <DialogHeader>
+                        <DialogTitle>Create New Project</DialogTitle>
+                        <DialogDescription>
+                          Quickly spin up a new workspace.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                          <Label htmlFor="side-title">Project Title</Label>
+                          <Input 
+                            id="side-title" 
+                            placeholder="Project name" 
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="side-deadline">Deadline</Label>
+                          <Input 
+                            id="side-deadline" 
+                            type="date" 
+                            value={deadline}
+                            onChange={(e) => setDeadline(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button type="submit" disabled={isSubmitting}>
+                          {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
               )}
             </div>
             <nav className="space-y-1">

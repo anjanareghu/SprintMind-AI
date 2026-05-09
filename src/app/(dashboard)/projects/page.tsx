@@ -4,12 +4,53 @@ import { useStore } from "@/lib/store";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Plus, FolderKanban, Calendar, Users, ChevronRight } from "lucide-react";
+import { Plus, FolderKanban, Calendar, Users, ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function ProjectsPage() {
-  const { projects, users, currentUser } = useStore();
+  const { projects, users, currentUser, addProject } = useStore();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form state
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [deadline, setDeadline] = useState("");
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !deadline || !currentUser) return;
+
+    setIsSubmitting(true);
+    setTimeout(() => {
+      addProject({
+        title,
+        description,
+        deadline,
+        createdBy: currentUser.id,
+        memberIds: [currentUser.id],
+      });
+      setIsSubmitting(false);
+      setIsCreateOpen(false);
+      setTitle("");
+      setDescription("");
+      setDeadline("");
+    }, 800);
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -18,11 +59,67 @@ export default function ProjectsPage() {
           <h1 className="text-4xl font-extrabold tracking-tight">Projects</h1>
           <p className="text-muted-foreground mt-1">Manage and monitor all your active team workspaces.</p>
         </div>
+        
         {currentUser?.role === 'Admin' && (
-          <Button className="gap-2 shadow-lg shadow-primary/20">
-            <Plus className="w-4 h-4" />
-            New Project
-          </Button>
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 shadow-lg shadow-primary/20">
+                <Plus className="w-4 h-4" />
+                New Project
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <form onSubmit={handleCreate}>
+                <DialogHeader>
+                  <DialogTitle>Create New Project</DialogTitle>
+                  <DialogDescription>
+                    Start a new team workspace. You can invite members later.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="title">Project Title</Label>
+                    <Input 
+                      id="title" 
+                      placeholder="e.g., Mobile App Launch" 
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="desc">Description</Label>
+                    <Textarea 
+                      id="desc" 
+                      placeholder="What is this project about?" 
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="deadline">Project Deadline</Label>
+                    <Input 
+                      id="deadline" 
+                      type="date" 
+                      value={deadline}
+                      onChange={(e) => setDeadline(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Creating...
+                      </>
+                    ) : "Create Project"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         )}
       </header>
 
