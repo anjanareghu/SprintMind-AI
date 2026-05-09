@@ -36,6 +36,7 @@ export async function aiSprintSummary(input: AiSprintSummaryInput): Promise<AiSp
 
 const prompt = ai.definePrompt({
   name: 'aiSprintSummaryPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: AiSprintSummaryInputSchema},
   output: {schema: AiSprintSummaryOutputSchema},
   config: {
@@ -97,11 +98,16 @@ const aiSprintSummaryFlow = ai.defineFlow(
     outputSchema: AiSprintSummaryOutputSchema,
   },
   async input => {
-    const response = await prompt(input);
-    const result = response.output || response.text;
-    if (!result) {
-      throw new Error('The AI failed to generate a response. Please try again.');
+    try {
+      const response = await prompt(input);
+      const result = response.output || response.text;
+      if (!result) {
+        throw new Error('The AI failed to generate a response. Please try again.');
+      }
+      return result;
+    } catch (error: any) {
+      console.error('Genkit flow error:', error);
+      throw new Error(`AI Summary Error: ${error.message || 'Unknown error occurred'}`);
     }
-    return result;
   }
 );
