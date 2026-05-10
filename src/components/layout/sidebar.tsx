@@ -182,11 +182,11 @@ export function Sidebar() {
         <div className="flex items-center gap-3 p-2 rounded-xl bg-sidebar-accent/50 border border-border/50">
           <Avatar className="h-8 w-8 border border-border">
             <AvatarImage src={currentUser.avatar} />
-            <AvatarFallback className="text-[10px]">{currentUser.name.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-[10px]">{currentUser.name?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold truncate text-foreground">{currentUser.name}</p>
-            <p className="text-[10px] text-muted-foreground capitalize">{currentUser.role}</p>
+            <p className="text-xs font-semibold truncate text-foreground">{currentUser.name || 'User'}</p>
+            <p className="text-[10px] text-muted-foreground capitalize">{currentUser.role || 'Member'}</p>
           </div>
           <Button 
             variant="ghost" 

@@ -51,7 +51,11 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
   const statuses: TaskStatus[] = ["Todo", "In Progress", "Completed"];
 
   const handleStatusChange = (taskId: string, newStatus: TaskStatus) => {
-    updateTask(taskId, { status: newStatus });
+    const updates: Partial<Task> = { status: newStatus };
+    if (newStatus === "Completed") {
+      updates.progress = 100;
+    }
+    updateTask(taskId, updates);
   };
 
   const handleAddTask = (e: React.FormEvent) => {

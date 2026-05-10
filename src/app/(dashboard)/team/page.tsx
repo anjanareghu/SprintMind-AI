@@ -165,7 +165,7 @@ export default function TeamPage() {
                 <div className="flex justify-between items-start">
                   <Avatar className="h-16 w-16 border-2 border-primary/20 p-1">
                     <AvatarImage src={member.avatar} />
-                    <AvatarFallback className="text-xl font-bold">{member.name.charAt(0)}</AvatarFallback>
+                    <AvatarFallback className="text-xl font-bold">{member.name?.charAt(0) || 'U'}</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col gap-2 items-end">
                     <Badge 

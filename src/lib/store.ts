@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { db } from './firebase';
+import { collection, addDoc, onSnapshot, query } from 'firebase/firestore';
 
 export type UserRole = 'Admin' | 'Member';
 
@@ -37,6 +39,7 @@ export interface Task {
   assignedTo: string;
   dueDate: string;
   createdAt: string;
+  progress?: number;
 }
 
 // Initial Mock Data
@@ -78,6 +81,7 @@ const MOCK_TASKS: Task[] = [
     assignedTo: 'u2',
     dueDate: '2024-10-25',
     createdAt: '2024-10-20',
+    progress: 45,
   },
   {
     id: 't2',
@@ -100,6 +104,7 @@ const MOCK_TASKS: Task[] = [
     assignedTo: 'u1',
     dueDate: '2024-10-18',
     createdAt: '2024-10-10',
+    progress: 100,
   },
   {
     id: 't4',
@@ -111,6 +116,7 @@ const MOCK_TASKS: Task[] = [
     assignedTo: 'u3',
     dueDate: '2024-11-05',
     createdAt: '2024-10-22',
+    progress: 10,
   }
 ];
 
@@ -121,6 +127,33 @@ class Store {
   private tasks = [...MOCK_TASKS];
   private currentUser: User | null = null;
   private listeners: (() => void)[] = [];
+
+  constructor() {
+    // Listen to Firebase users collection
+    if (typeof window !== "undefined") {
+      const q = query(collection(db, 'users'));
+      onSnapshot(q, (snapshot) => {
+        const dbUsers: User[] = [];
+        snapshot.forEach((doc) => {
+          dbUsers.push({ id: doc.id, ...doc.data() } as User);
+        });
+        
+        // Merge mock users with DB users, preferring DB users if IDs match
+        const mergedUsers = [...MOCK_USERS];
+        dbUsers.forEach(dbUser => {
+          const existingIndex = mergedUsers.findIndex(u => u.id === dbUser.id || u.email === dbUser.email);
+          if (existingIndex !== -1) {
+            mergedUsers[existingIndex] = dbUser;
+          } else {
+            mergedUsers.push(dbUser);
+          }
+        });
+
+        this.users = mergedUsers;
+        this.notify();
+      });
+    }
+  }
 
   subscribe(listener: () => void) {
     this.listeners.push(listener);
@@ -143,15 +176,25 @@ class Store {
     this.notify();
   }
 
-  addUser(user: Omit<User, 'id'>): User {
-    const newUser: User = {
+  async addUser(user: Omit<User, 'id'>): Promise<User> {
+    const newUser = {
       ...user,
-      id: `u${Math.random().toString(36).substr(2, 9)}`,
       avatar: user.avatar || `https://picsum.photos/seed/${user.email}/100/100`,
     };
-    this.users = [...this.users, newUser];
+    
+    // Optimistic UI update
+    const optimisticUser = { ...newUser, id: `temp-${Date.now()}` };
+    this.users = [...this.users, optimisticUser];
     this.notify();
-    return newUser;
+
+    // Store in Firebase
+    try {
+      const docRef = await addDoc(collection(db, 'users'), newUser);
+      return { ...newUser, id: docRef.id };
+    } catch (error) {
+      console.error("Error adding user to database:", error);
+      return optimisticUser;
+    }
   }
 
   addTask(task: Omit<Task, 'id' | 'createdAt'>) {
@@ -209,7 +252,7 @@ export function useStore() {
   return {
     ...data,
     setCurrentUser: (user: User | null) => globalStore.setCurrentUser(user),
-    addUser: (user: Omit<User, 'id'>) => globalStore.addUser(user),
+    addUser: async (user: Omit<User, 'id'>) => await globalStore.addUser(user),
     addTask: (task: Omit<Task, 'id' | 'createdAt'>) => globalStore.addTask(task),
     updateTask: (taskId: string, updates: Partial<Task>) => globalStore.updateTask(taskId, updates),
     deleteTask: (taskId: string) => globalStore.deleteTask(taskId),

@@ -33,8 +33,8 @@ export default function SignupPage() {
     setIsLoading(true);
     
     // Simulate signup process
-    setTimeout(() => {
-      const newUser = addUser({
+    setTimeout(async () => {
+      const newUser = await addUser({
         name,
         email,
         password,

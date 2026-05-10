@@ -17,6 +17,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {
@@ -24,7 +25,7 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task }: TaskCardProps) {
-  const { users, updateTask, deleteTask } = useStore();
+  const { users, updateTask, deleteTask, currentUser } = useStore();
   const assignee = users.find(u => u.id === task.assignedTo);
   
   const isOverdue = new Date(task.dueDate) < new Date() && task.status !== 'Completed';
@@ -71,6 +72,32 @@ export function TaskCard({ task }: TaskCardProps) {
           {task.description}
         </p>
 
+        <div className="mb-4 group/slider">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[10px] font-medium text-muted-foreground">Progress</span>
+            <span className="text-[10px] font-medium text-muted-foreground">{task.progress || 0}%</span>
+          </div>
+          <Slider 
+            value={[task.progress || 0]} 
+            max={100} 
+            step={5} 
+            disabled={currentUser?.id !== task.assignedTo}
+            onValueChange={(val) => {
+              const newProgress = val[0];
+              const updates: Partial<Task> = { progress: newProgress };
+              
+              if (newProgress === 100 && task.status !== 'Completed') {
+                updates.status = 'Completed';
+              } else if (newProgress < 100 && task.status === 'Completed') {
+                updates.status = 'In Progress';
+              }
+              
+              updateTask(task.id, updates);
+            }}
+            className="opacity-60 group-hover/slider:opacity-100 transition-opacity"
+          />
+        </div>
+
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -89,7 +116,7 @@ export function TaskCard({ task }: TaskCardProps) {
 
           <Avatar className="h-6 w-6 border border-border">
             <AvatarImage src={assignee?.avatar} />
-            <AvatarFallback className="text-[8px]">{assignee?.name.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-[8px]">{assignee?.name?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
         </div>
       </CardContent>
