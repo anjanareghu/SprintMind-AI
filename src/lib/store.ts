@@ -10,6 +10,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  password?: string;
   avatar?: string;
 }
 
@@ -40,9 +41,9 @@ export interface Task {
 
 // Initial Mock Data
 const MOCK_USERS: User[] = [
-  { id: 'u1', name: 'Alex Admin', email: 'admin@sprintmind.ai', role: 'Admin', avatar: 'https://picsum.photos/seed/u1/100/100' },
-  { id: 'u2', name: 'Jordan Member', email: 'jordan@sprintmind.ai', role: 'Member', avatar: 'https://picsum.photos/seed/u2/100/100' },
-  { id: 'u3', name: 'Casey QA', email: 'casey@sprintmind.ai', role: 'Member', avatar: 'https://picsum.photos/seed/u3/100/100' },
+  { id: 'u1', name: 'Alex Admin', email: 'admin@sprintmind.ai', role: 'Admin', password: 'password', avatar: 'https://picsum.photos/seed/u1/100/100' },
+  { id: 'u2', name: 'Jordan Member', email: 'jordan@sprintmind.ai', role: 'Member', password: 'password', avatar: 'https://picsum.photos/seed/u2/100/100' },
+  { id: 'u3', name: 'Casey QA', email: 'casey@sprintmind.ai', role: 'Member', password: 'password', avatar: 'https://picsum.photos/seed/u3/100/100' },
 ];
 
 const MOCK_PROJECTS: Project[] = [

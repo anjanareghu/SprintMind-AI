@@ -25,6 +25,7 @@ export default function SignupPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("Member");
 
   const handleSignup = (e: React.FormEvent) => {
@@ -36,6 +37,7 @@ export default function SignupPage() {
       const newUser = addUser({
         name,
         email,
+        password,
         role,
       });
       setCurrentUser(newUser);
@@ -84,6 +86,18 @@ export default function SignupPage() {
                   placeholder="jane@company.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="bg-background/50 border-border/50"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="Create a password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="bg-background/50 border-border/50"
                   required
                 />

@@ -10,10 +10,12 @@ import { Label } from "@/components/ui/label";
 import { BrainCircuit, Loader2, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const router = useRouter();
   const { users, setCurrentUser } = useStore();
+  const { toast } = useToast();
   const [email, setEmail] = useState("admin@sprintmind.ai");
   const [password, setPassword] = useState("password");
   const [isLoading, setIsLoading] = useState(false);
@@ -25,11 +27,15 @@ export default function LoginPage() {
     // Simulate API call
     setTimeout(() => {
       const user = users.find(u => u.email === email);
-      if (user) {
+      if (user && user.password === password) {
         setCurrentUser(user);
         router.push("/dashboard");
       } else {
-        alert("Invalid credentials");
+        toast({
+          variant: "destructive",
+          title: "Authentication Failed",
+          description: "Invalid email or password. Please try again.",
+        });
       }
       setIsLoading(false);
     }, 1000);
